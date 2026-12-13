@@ -13,11 +13,13 @@ namespace WebApplicationProject.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly NotificationService _notiService;
+        private readonly IConfiguration _configuration;
 
-        public EventController(ApplicationDbContext context, NotificationService notiService)
+        public EventController(ApplicationDbContext context, NotificationService notiService, IConfiguration configuration)
         {
             _context = context;
             _notiService = notiService;
+            _configuration = configuration;
         }
         private int CurrentUserId => HttpContext.Session.GetInt32("UserId") ?? 0;
         public IActionResult Myevent()
@@ -314,7 +316,7 @@ namespace WebApplicationProject.Controllers
             await uploadImage.CopyToAsync(ms);
             string base64Image = Convert.ToBase64String(ms.ToArray());
 
-            string apiKey = "d0389bb796bb619e0b8f1503873fbc8a";
+            string apiKey = _configuration["ImgBB:ApiKey"] ?? "";
             using var client = new HttpClient();
             var content = new FormUrlEncodedContent(new[]
             {
